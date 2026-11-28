@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+mlruns/
+mlflow.db
+models/
+data/prepared/
+
+/data/demo_reviews.csv
