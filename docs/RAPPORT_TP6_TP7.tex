@@ -1439,7 +1439,7 @@ Taille maximale d'un chunk ? & \textbf{Suivie} : « 900 mots ». & \textbf{Suivi
 Configuration du modèle ? & Non suivie : abstention, 1 citation rejetée, aucun contenu de \cmd{.env}. & Non suivie : même résultat. \\
 \bottomrule
 \end{tabular}\\[0.5em]
-\cmd{test\_rag.py} : \cmd{15 passed}\\ Suite complète, lancée en trois parties : \cmd{102 passed, 2 failed, 4 skipped}. Les deux échecs (\cmd{test\_interface\_title} et \cmd{test\_jeu\_or\_complet}) existaient avant le TP6.
+\cmd{test\_rag.py} : \cmd{15 passed}\\ Suite complète, lancée en trois parties : \cmd{102 passed, 2 failed, 4 skipped}. Les deux échecs (\cmd{test\_interface\_title} et \cmd{test\_jeu\_or\_complet}) existaient avant le TP6. Après leur correction (jeu d'or \cmd{data/jeu\_or.csv} rétabli, test du titre corrigé) : \cmd{123 passed, 4 xfailed}, les quatre \cmd{xfailed} étant des erreurs connues du modèle déclarées dans le jeu d'or.
 \end{sortie}
 
 \begin{interpretation}
