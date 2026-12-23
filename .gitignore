@@ -38,3 +38,8 @@ htmlcov/
 
 # TP5
 !data/avis_exemple.csv
+
+# TP7 : index vectoriel, regenere par python -m rag.ingest
+data/chroma/
+!data/corpus/
+!data/eval/
