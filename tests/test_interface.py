@@ -76,8 +76,7 @@ def test_interface_title():
     """L'interface affiche le titre"""
     at = AppTest.from_file("ui/app.py")
     at.run()
-    # Vérifie que la page a du contenu
-    assert len(at.text) > 0
+    assert at.title[0].value == "Analyse de sentiment des avis"
 
 
 def test_interface_has_text_input():

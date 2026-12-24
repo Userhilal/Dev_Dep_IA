@@ -1,6 +1,6 @@
 # Rapport de TP6 : conteneuriser l'API et la déployer avec Docker Compose
 
-Monôme : Hind Hilal   Date : ....................
+Monôme : Hind Hilal   Date : 24/12/2026
 
 Remplissez ce fichier au fil du TP (contrôles T3 à T12). Les valeurs servent à répondre aux questions de la fin.
 
