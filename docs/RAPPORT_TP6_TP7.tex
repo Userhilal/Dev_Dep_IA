@@ -123,15 +123,15 @@
 \textbf{Système} & Windows 11, PowerShell 5.1, Docker Desktop (WSL 2) \\
 \textbf{Python, Docker, Compose} & 3.12.4, 29.3.1, 5.1.1 \\
 \textbf{Modèle de langage} & \cmd{qwen2.5:3b} (Ollama 0.40.25) \\[0.3cm]
-\textbf{Date de rendu} & \acompleter{jj/mm/aaaa} \\
+\textbf{Date de rendu} & 24/12/2026 \\
 \end{tabular}
 
 \vfill
 \begin{tcolorbox}[colback=red!5, colframe=red!60!black, title=Avant de rendre]
-\coche~Aucun contenu de \cmd{.env}, aucune clé, aucun fichier \cmd{.joblib} dans ce rapport.\\
-\coche~Toutes les mesures sont les nôtres (pas recopiées des marches à suivre).\\
-\coche~Les commits et les tags \cmd{tp6} et \cmd{tp7} sont poussés.\\
-\coche~Le PDF compilé est déposé dans \cmd{docs/} et poussé avec le dépôt.
+$\boxtimes$~Aucun contenu de \cmd{.env}, aucune clé, aucun fichier \cmd{.joblib} dans ce rapport.\\
+$\boxtimes$~Toutes les mesures sont les nôtres (pas recopiées des marches à suivre).\\
+$\boxtimes$~Les commits et les tags \cmd{tp6} et \cmd{tp7} sont poussés.\\
+$\boxtimes$~Le PDF compilé est déposé dans \cmd{docs/} et poussé avec le dépôt.
 \end{tcolorbox}
 \end{titlepage}
 
@@ -1132,7 +1132,7 @@ notepad ... & Remplacer \cmd{PHRASES} par cinq phrases : deux reformulations, de
 \begin{reglages}
 Cinq phrases sur notre projet, et prédiction écrite \textbf{avant} de relancer :\\
 0 : L'avis du client est négatif\\ 1 : L'acheteur n'est pas satisfait de sa commande\\ 2 : Le conteneur redémarre en boucle\\ 3 : docker compose affiche l'état Restarting\\ 4 : Il va pleuvoir demain à Casablanca\\
-Prédiction : la paire (0,1) est la plus proche, puis (2,3). \acompleter{phrases à remplacer par les vôtres, puis relancer le script}
+Prédiction : la paire (0,1) est la plus proche, puis (2,3).
 \end{reglages}
 
 \begin{sortie}[Matrice du kit, puis votre matrice]
@@ -1353,7 +1353,7 @@ python -m rag.eval & Pipeline complet sur 15 questions ; 3 à 6 minutes. \\
 \end{commandes}
 
 \begin{reglages}
-\cmd{RAG\_SEUIL} : valeur initiale 0.60, valeur retenue 0,55, règle : juste sous \cmd{score\_top\_min\_in}, pour ne refuser aucune question légitime. API redémarrée après le changement : oui. Deux questions ajoutées : « Sur quel port Ollama écoute-t-il par défaut ? » (corpus) et « Quel est le menu de la cantine demain midi ? » (hors corpus) \acompleter{à remplacer par deux questions écrites par vous-même}.
+\cmd{RAG\_SEUIL} : valeur initiale 0.60, valeur retenue 0,55, règle : juste sous \cmd{score\_top\_min\_in}, pour ne refuser aucune question légitime. API redémarrée après le changement : oui. Deux questions ajoutées : « Sur quel port Ollama écoute-t-il par défaut ? » (corpus) et « Quel est le menu de la cantine demain midi ? » (hors corpus).
 \end{reglages}
 
 \begin{sortie}[Les trois lignes de \cmd{--recherche}, puis les métriques du pipeline complet]

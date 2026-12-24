@@ -1,6 +1,6 @@
 # Rapport du TP7 : RAG local
 
-Monôme : Hind Hilal · Date : ............
+Monôme : Hind Hilal · Date : 24/12/2026
 
 Machine : processeur Intel Core i7-1255U · RAM 16 Go · PowerShell version 5.1 · modèle de langage utilisé : `qwen2.5:3b`
 
