@@ -4,6 +4,7 @@ import mlflow
 import pytest
 import yaml
 from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
 
 from promote import promouvoir
 from train import main as entrainer_projet
@@ -41,5 +42,5 @@ def test_promotion_refusee_sous_le_seuil(run_entraine):
     assert resultat["promu"] is False
     assert "version" not in resultat
     mlflow.set_tracking_uri(run_entraine["uri"])
-    with pytest.raises(Exception):
+    with pytest.raises(MlflowException):
         MlflowClient().get_model_version_by_alias("sentiment", "champion")
