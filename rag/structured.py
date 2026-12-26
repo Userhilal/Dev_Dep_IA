@@ -16,6 +16,19 @@ CONSIGNE_FORMAT = (
 )
 
 
+def schema_de_generation(schema: type[BaseModel]) -> dict:
+    """Schéma imposé au modèle : tous les champs y sont obligatoires, même ceux qui ont une valeur par défaut.
+
+    Sinon la génération contrainte autorise le modèle à omettre « citations », ce que RagAnswer refuse ensuite.
+    """
+    s = schema.model_json_schema()
+    for objet in (s, *s.get("$defs", {}).values()):
+        if "properties" in objet:
+            objet["required"] = list(objet["properties"])
+            objet["additionalProperties"] = False
+    return s
+
+
 def ask_structured(llm: LLMClient, schema: type[T], system: str, user: str, *, essais: int = 2) -> T:
     """Renvoie une instance validée de `schema`, ou lève la dernière erreur après `essais` tentatives."""
     system_complet = system + "\n\n" + CONSIGNE_FORMAT.format(
@@ -24,7 +37,8 @@ def ask_structured(llm: LLMClient, schema: type[T], system: str, user: str, *, e
     message = user
     derniere_erreur: Exception | None = None
     for _ in range(essais):
-        brut = llm.chat(system_complet, message, json_mode=True)
+        # Schéma imposé à la génération : sans lui, le petit modèle recopie parfois le schéma au lieu de répondre.
+        brut = llm.chat(system_complet, message, json_mode=schema_de_generation(schema))
         try:
             return schema.model_validate_json(brut)
         except (ValidationError, ValueError) as err:

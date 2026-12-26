@@ -31,9 +31,18 @@ def nettoyer(texte: str) -> str:
     return re.sub(r"<!--.*?-->", "", texte, flags=re.DOTALL)
 
 
-def ingerer(corpus_dir: Path = CORPUS_DIR, col=None, emb: Embedder | None = None) -> dict[str, dict]:
+def vider_index(col) -> None:
+    """Efface tous les chunks : seul moyen de faire disparaître un document retiré du corpus."""
+    ids = col.get()["ids"]
+    if ids:
+        col.delete(ids=ids)
+
+
+def ingerer(corpus_dir: Path = CORPUS_DIR, col=None, emb: Embedder | None = None, vider: bool = False) -> dict[str, dict]:
     emb = emb or Embedder()
     col = col if col is not None else get_collection()
+    if vider:
+        vider_index(col)
     bilan: dict[str, dict] = {}
     for f in sorted(Path(corpus_dir).glob("*.md")):
         chunks = decouper(nettoyer(f.read_text(encoding="utf-8")), source=f.name, tp=tp_depuis_nom(f.name))
@@ -45,10 +54,6 @@ def ingerer(corpus_dir: Path = CORPUS_DIR, col=None, emb: Embedder | None = None
 
 if __name__ == "__main__":
     col = get_collection()
-    if "--vider" in sys.argv:
-        ids = col.get()["ids"]
-        if ids:
-            col.delete(ids=ids)
-    for nom, b in ingerer(col=col).items():
+    for nom, b in ingerer(col=col, vider="--vider" in sys.argv).items():
         print(f"{b['chunks']:4d} chunks dont {b['tronques']:2d} tronqués  {nom}")
     print(f"total dans l'index : {col.count()}")

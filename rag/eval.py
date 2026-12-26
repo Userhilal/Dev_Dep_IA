@@ -29,7 +29,7 @@ def evaluer_recherche(retriever, questions: list[dict], k: int = 4) -> dict:
     tops_in, tops_out, detail = [], [], []
     for q in questions:
         hits = [h.__dict__ for h in retriever.search(q["question"], k=k)]
-        top = hits[0]["score"] if hits else 0.0
+        top = max((h["score"] for h in hits), default=0.0)      # le score comparé à RAG_SEUIL
         if q["hors_corpus"]:
             tops_out.append(top)
             ok = None

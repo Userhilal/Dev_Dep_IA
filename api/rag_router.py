@@ -33,11 +33,15 @@ def ask(req: AskRequest, request: Request) -> AskResponse:
     return AskResponse(answer=r["answer"], sources=sources, llm_appele=r["llm_appele"], citations_rejetees=r.get("citations_rejetees", 0), latence_s=r.get("latence_s"))
 
 
+class IngestRequest(BaseModel):
+    vider: bool = Field(default=False, description="Efface l'index avant d'ingérer (document retiré ou remplacé)")
+
+
 @router.post("/ingest")
-def ingest(request: Request) -> dict:
+def ingest(request: Request, req: IngestRequest = IngestRequest()) -> dict:
     from rag.ingest import ingerer
     rag = request.app.state.rag
-    bilan = ingerer(col=rag.retriever.col, emb=rag.retriever.emb)
+    bilan = ingerer(col=rag.retriever.col, emb=rag.retriever.emb, vider=req.vider)
     return {"fichiers": bilan, "total": rag.retriever.col.count()}
 
 

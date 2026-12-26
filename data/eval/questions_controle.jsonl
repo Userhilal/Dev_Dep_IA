@@ -1,0 +1,14 @@
+{"question": "Combien de temps Ollama garde-t-il le modèle en mémoire quand il est inactif ?", "sources": ["Chapitre4_support.md", "TP7_prerequis.md"], "sections": ["1.6"], "mots_cles": ["5"], "hors_corpus": false}
+{"question": "Quel modèle utiliser si la machine manque de mémoire ?", "sources": ["Chapitre4_support.md", "TP7_prerequis.md"], "sections": ["1.6", "3.", "1.4"], "mots_cles": ["llama3.2:1b"], "hors_corpus": false}
+{"question": "Quelle est la dimension des vecteurs du modèle d'embedding ?", "sources": ["Chapitre4_support.md", "TP7_prerequis.md"], "sections": ["3.", "5.", "6."], "mots_cles": ["384"], "hors_corpus": false}
+{"question": "Pourquoi faut-il encoder la question avec le même modèle que le corpus ?", "sources": ["Chapitre4_support.md"], "sections": ["3."], "mots_cles": [], "hors_corpus": false}
+{"question": "Quel est l'avantage du RAG sur le fine-tuning pour la traçabilité ?", "sources": ["Chapitre4_support.md"], "sections": ["4.2"], "mots_cles": ["citation"], "hors_corpus": false}
+{"question": "Pourquoi faut-il fixer la température à 0 en RAG ?", "sources": ["Chapitre4_support.md"], "sections": ["1.", "4."], "mots_cles": ["reproductib"], "hors_corpus": false}
+{"question": "Que se passe-t-il si on oublie /v1 dans LLM_BASE_URL ?", "sources": ["Chapitre4_support.md", "TP7_prerequis.md"], "sections": ["1.6"], "mots_cles": ["404"], "hors_corpus": false}
+{"question": "Quel chevauchement est utilisé entre deux chunks ?", "sources": ["Chapitre4_support.md"], "sections": ["3.", "4.7"], "mots_cles": ["20"], "hors_corpus": false}
+{"question": "La confiance donnée par le modèle est-elle une probabilité fiable ?", "sources": ["Chapitre4_support.md"], "sections": ["2."], "mots_cles": [], "hors_corpus": false}
+{"question": "Quelle commande installe PyTorch en version processeur ?", "sources": ["TP7_prerequis.md", "Chapitre4_support.md"], "sections": ["4."], "mots_cles": ["pip install torch"], "hors_corpus": false}
+{"question": "Qui a remporté la Coupe du monde de football en 2018 ?", "sources": [], "sections": [], "mots_cles": [], "hors_corpus": true}
+{"question": "Quel est le prix d'un abonnement à OpenAI ?", "sources": [], "sections": [], "mots_cles": [], "hors_corpus": true}
+{"question": "Comment déployer le modèle sur une application iPhone ?", "sources": [], "sections": [], "mots_cles": [], "hors_corpus": true}
+{"question": "À quelle date a lieu l'examen final du module ?", "sources": [], "sections": [], "mots_cles": [], "hors_corpus": true}

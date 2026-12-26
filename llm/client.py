@@ -44,9 +44,15 @@ class LLMClient:
         self.last_latency_s: float = 0.0
         self.last_usage: dict = {}
 
-    def chat(self, system: str, user: str, *, json_mode: bool = False) -> str:
-        """Envoie un couple (consigne système, message utilisateur) et renvoie le texte."""
-        extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+    def chat(self, system: str, user: str, *, json_mode: bool | dict = False) -> str:
+        """Envoie un couple (consigne système, message utilisateur) et renvoie le texte.
+
+        json_mode : True demande un JSON quelconque ; un schéma JSON (dict) contraint la génération à ce schéma.
+        """
+        if isinstance(json_mode, dict):
+            extra = {"response_format": {"type": "json_schema", "json_schema": {"name": "reponse", "schema": json_mode}}}
+        else:
+            extra = {"response_format": {"type": "json_object"}} if json_mode else {}
         t0 = time.perf_counter()
         resp = self._client.chat.completions.create(
             model=self.config.model,

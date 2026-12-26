@@ -32,6 +32,12 @@ DELAI_INGESTION_S = 900      # réindexer tout le corpus peut prendre plusieurs 
 # Appels à l'API
 # ---------------------------------------------------------------------------
 
+def commande_api(api: str) -> str:
+    """Commande de relance, avec le port de l'adresse saisie."""
+    port = re.search(r":(\d+)$", api)
+    return f"uvicorn api.main:app --port {port.group(1) if port else 8000}"
+
+
 def lire_stats(api: str) -> dict:
     r = httpx.get(f"{api}/v1/rag/stats", timeout=10)
     r.raise_for_status()
@@ -239,7 +245,7 @@ with st.sidebar:
         if stats.get("chunks") == 0:
             st.error("Index vide : lancer python -m rag.ingest, puis redémarrer l'API.")
     except Exception:
-        st.error("API injoignable. Dans un autre terminal : uvicorn api.main:app --port 8000")
+        st.error(f"API injoignable. Dans un autre terminal : {commande_api(api)}")
 
     champs = champs_de_la_route(api, "/v1/rag/ask") or {"question"}
     options = {}
@@ -270,7 +276,7 @@ with onglet_questions:
                     resultat = poser(api, {"question": question.strip(), **options})
                     st.session_state.historique.insert(0, (question.strip(), resultat))
                 except httpx.ConnectError:
-                    st.error("API injoignable. Dans un autre terminal : uvicorn api.main:app --port 8000")
+                    st.error(f"API injoignable. Dans un autre terminal : {commande_api(api)}")
                 except httpx.ReadTimeout:
                     st.error(f"Pas de réponse en {DELAI_S} s : Ollama est peut-être occupé ou arrêté.")
                 except httpx.HTTPStatusError as e:
@@ -301,7 +307,7 @@ with onglet_corpus:
         st.code(compte_rendu["rapport"], language=None)
         if compte_rendu["redemarrer"]:
             st.warning("L'index a été reconstruit hors de l'API : redémarrez-la (Ctrl+C dans son terminal, "
-                       "puis uvicorn api.main:app --port 8000) pour qu'elle voie les changements.")
+                       f"puis {commande_api(api)}) pour qu'elle voie les changements.")
         else:
             st.info("L'API a réindexé elle-même. Si le nombre de chunks de la barre latérale n'a pas changé, redémarrez-la.")
         st.info("Étape suivante : revérifier le seuil (bas de cet onglet), car un nouveau document change les scores.")
