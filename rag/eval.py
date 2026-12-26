@@ -2,6 +2,8 @@
 
     python -m rag.eval                 pipeline complet (appelle le modèle de langage)
     python -m rag.eval --recherche     recherche seule, sans modèle de langage (rapide)
+    --jeu data/eval/questions_controle.jsonl     autre jeu de questions
+    --reponses                         affiche aussi chaque réponse et ses citations, à relire
 """
 from __future__ import annotations
 
@@ -63,7 +65,8 @@ def evaluer(rag, questions: list[dict], k: int = 4) -> dict:
             fid_ok += all(m.lower() in a["reponse"].lower() for m in q["mots_cles"])
         detail.append({"q": q["question"][:58], "attendu_hors": q["hors_corpus"], "obtenu_hors": a["hors_corpus"],
                        "citations": len(a["citations"]), "rejetees": r["citations_rejetees"],
-                       "llm": r["llm_appele"]})
+                       "llm": r["llm_appele"], "reponse": a["reponse"],
+                       "extraits": [f"{c['source']} § {c['section']} : {c['extrait']}" for c in a["citations"]]})
     return {"rappel@k": round(rappel / max(n_in, 1), 2),
             "exactitude_citations": round(cit_ok / max(n_in, 1), 2),
             "fidelite_mots_cles": round(fid_ok / max(n_in, 1), 2),
@@ -71,20 +74,26 @@ def evaluer(rag, questions: list[dict], k: int = 4) -> dict:
             "appels_llm": appels, "citations_rejetees": rejetees, "detail": detail}
 
 
-def afficher(res: dict) -> None:
+def afficher(res: dict, reponses: bool = False) -> None:
     for cle, val in res.items():
         if cle != "detail":
             print(f"{cle:26s} {val}")
     print()
     for l in res["detail"]:
+        reponse, extraits = l.pop("reponse", ""), l.pop("extraits", [])
         print("  ", l)
+        if reponses:
+            print("      réponse :", reponse)
+            for e in extraits:
+                print("      citation :", e)
 
 
 if __name__ == "__main__":
-    qs = charger()
+    jeu = sys.argv[sys.argv.index("--jeu") + 1] if "--jeu" in sys.argv else "data/eval/questions.jsonl"
+    qs = charger(Path(jeu))
     if "--recherche" in sys.argv:
         from rag.retrieve import Retriever
         afficher(evaluer_recherche(Retriever(), qs))
     else:
         from rag.generate import RagPipeline
-        afficher(evaluer(RagPipeline(), qs))
+        afficher(evaluer(RagPipeline(), qs), reponses="--reponses" in sys.argv)

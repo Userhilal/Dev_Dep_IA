@@ -37,3 +37,28 @@ jobs:
         run: python -m venv .venv && . .venv/bin/activate && pip install -r tp8/requirements.txt pytest
       - name: Pipeline compilé puis exécuté en local (refus, promotion, cache)
         run: . .venv/bin/activate && pytest -q tests/test_tp8.py
+  evaluation-rag:
+    # Évaluation avec le vrai modèle de langage : longue, donc seulement si le message de commit contient [eval-rag].
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[eval-rag]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { RAG_SEUIL: "0.55", LLM_MODEL: "qwen2.5:3b", LLM_TIMEOUT: "300", PYTHONUTF8: "1" }
+    services:
+      ollama:
+        image: ollama/ollama:latest
+        ports: ["11434:11434"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Dépendances et modèle de langage
+        run: |
+          python -m venv .venv && . .venv/bin/activate
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements-rag.txt
+          curl -sS --fail http://localhost:11434/api/pull -d '{"model": "qwen2.5:3b", "stream": false}'
+      - run: . .venv/bin/activate && python -m rag.ingest --vider
+      - name: Jeu officiel
+        run: . .venv/bin/activate && python -m rag.eval --reponses
+      - name: Jeu de contrôle
+        run: . .venv/bin/activate && python -m rag.eval --jeu data/eval/questions_controle.jsonl --reponses
