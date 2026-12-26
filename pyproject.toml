@@ -1,7 +1,7 @@
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-extend-exclude = ["notebooks"]
+extend-exclude = ["notebooks", "TP6-TP7-TP8"]
 src = [".", "src", "TP5/src"]
 
 [tool.ruff.lint]

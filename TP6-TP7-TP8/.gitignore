@@ -1,0 +1,45 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Secrets
+.env
+
+# Artefacts lourds (DVC et MLflow à partir de la semaine 7)
+models/*
+!models/.gitkeep
+!models/metrics.json
+data/*
+!data/.gitkeep
+!data/sample_reviews.csv
+mlruns/
+mlflow.db
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# TP4
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+!data/jeu_or.csv
+
+# TP5
+!data/avis_exemple.csv
+
+# TP7 : index vectoriel, regenere par python -m rag.ingest
+data/chroma/
+!data/corpus/
+!data/eval/

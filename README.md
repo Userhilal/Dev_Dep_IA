@@ -1,4 +1,4 @@
-# sentiment-app : dépôt du binôme
+# sentiment-app
 
 ## Installer le paquet distribué (v1.0.1)
 
@@ -59,9 +59,19 @@ sentiment-app/
 └── docs/cadrage/    # fiches de cadrage du TP1
 ```
 
-## Membres du binôme
+## Les TP suivants
 
-| Rôle | Nom | Identifiant GitHub | Travail de la semaine 1 |
-| --- | --- | --- | --- |
-| Membre A | HILAL HIND| [@userhilal] | |
-| Membre B | [Nom 2] | [@login] | |
+| TP | Contenu | Dossier |
+| --- | --- | --- |
+| TP5 | MLflow et DVC | [TP5/](TP5/) |
+| TP6 | Docker et Docker Compose | [TP6-TP7-TP8/](TP6-TP7-TP8/) |
+| TP7 | Assistant du cours (RAG local) | [TP6-TP7-TP8/rag/](TP6-TP7-TP8/rag/), [rapport](TP6-TP7-TP8/docs/RAPPORT_TP7.md) |
+| TP8 | Pipeline Kubeflow | [TP6-TP7-TP8/tp8/](TP6-TP7-TP8/tp8/), [rapport](TP6-TP7-TP8/docs/RAPPORT_TP8.md) |
+
+Les commandes des TP6, TP7 et TP8 se lancent depuis le dossier `TP6-TP7-TP8` : voir [son README](TP6-TP7-TP8/README.md).
+
+## Auteur (monôme)
+
+| Rôle | Nom | Identifiant GitHub |
+| --- | --- | --- |
+| Monôme | Hind Hilal | [@Userhilal](https://github.com/Userhilal) |
