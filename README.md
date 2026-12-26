@@ -1,4 +1,4 @@
-# sentiment-app : dépôt du binôme
+# sentiment-app
 
 21-10-2026
 
@@ -39,6 +39,35 @@ sentiment-app/
 ├── scripts/         # utilitaires (check_setup, nouveau cas de cadrage)
 └── docs/cadrage/    # fiches de cadrage du TP1
 ```
+
+## Assistant du cours (TP7, RAG local)
+
+Il faut Ollama lancé, avec le modèle `qwen2.5:3b`. Une fenêtre PowerShell par serveur :
+
+```powershell
+pip install -r requirements-rag.txt
+python -m rag.ingest --vider
+uvicorn api.main:app --port 8010
+```
+
+```powershell
+$env:API_URL = "http://127.0.0.1:8010"
+python -m streamlit run ui/rag_app.py --server.port 8502
+```
+
+- Test de l'interface avec le vrai modèle (environ 5 min) : `python scripts/tester_rag_app.py --api http://127.0.0.1:8010`
+- Évaluation des réponses : `python -m rag.eval --reponses`
+- Rapport : `docs/RAPPORT_TP7.md`
+
+## Pipeline Kubeflow (TP8, sans cluster)
+
+```powershell
+cd tp8
+docker build -t tp8-kfp .
+docker run --rm -v "${PWD}:/app" tp8-kfp python lancer.py 0.80 --cache
+```
+
+Rapport : `docs/RAPPORT_TP8.md`
 
 ## Auteur (monôme)
 

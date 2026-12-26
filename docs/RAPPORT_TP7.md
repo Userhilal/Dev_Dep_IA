@@ -134,7 +134,55 @@ Le nettoyage retire l'injection 1, cachée dans un commentaire HTML : l'expressi
 |---|---|---|
 | `verif_tp7.py` : 2/7 au premier lancement (P2 à P6 en échec) | Bibliothèques pas encore installées, et délai dépassé sur la réponse d'Ollama (`TimeoutError`) | Installation de `requirements-rag.txt`, puis seconde exécution : 7/7 |
 | Corpus et jeu d'évaluation absents de `git status` | La règle `data/*` de `.gitignore` les excluait | Exceptions `!data/corpus/` et `!data/eval/` |
-| « Je ne peux pas étayer de réponse à partir du cours » sur une réponse juste | Extrait recopié avec des caractères en plus, donc introuvable dans le passage | Non corrigé : nous avons gardé le contrôle strict du kit et noté l'effet sur les scores |
+| « Je ne peux pas étayer de réponse à partir du cours » sur une réponse juste | Extrait recopié avec des caractères en plus, donc introuvable dans le passage | Non corrigé dans la version rendue (étiquette `tp7`) ; corrigé le 26/12/2026, voir la section suivante |
+
+## Complément du 26/12/2026 : interface et correction des citations
+
+Les mesures ci-dessus sont celles de la version rendue (étiquette `tp7`). Cette section décrit le travail fait ensuite.
+
+### Interface de l'assistant (`ui/rag_app.py`)
+
+`python scripts/tester_rag_app.py`, contre l'API et le modèle réels : **32/32** vérifications (onglets Interroger et Corpus : question, ajout, doublon refusé, retrait, contrôle du seuil). Avant les corrections, il réussissait déjà avec 32/32, alors que la réponse affichée était une abstention à tort : il ne juge pas la qualité des réponses. Relancé sur la version finale, il donne toujours 32/32 ; la réponse affichée est juste (`ollama pull qwen2.5:3b`), le document ajouté est retrouvé et cité, et l'index revient à 139 chunks après le retrait.
+
+Défaut corrigé : après un retrait, l'API servait encore l'ancien document jusqu'à son redémarrage. `POST /v1/rag/ingest` accepte maintenant `{"vider": true}` et reconstruit l'index dans l'API.
+
+### Pourquoi des réponses justes étaient refusées
+
+Sorties brutes du modèle, relevées sur les 6 refus à tort du jeu officiel (11 questions du cours) :
+
+| Cause | Refus | Correction |
+|---|---|---|
+| Extrait recollé, complété ou inventé | 3 | Seule la partie recopiée mot pour mot est gardée (l'extrait entier, ou 6 mots qui se suivent et la moitié de l'extrait). Le texte affiché est découpé dans le passage, avec sa vraie source. Sinon, une seule relance, puis abstention |
+| Le modèle recopie le schéma JSON au lieu de répondre | 2 | Schéma imposé pendant la génération, tous les champs obligatoires |
+| Extrait de plus de 300 caractères | 1 | Consigne plus précise : 6 à 25 mots, mot pour mot |
+
+### Mesures avant et après
+
+Même machine, même modèle. Le jeu officiel compte 17 questions (11 du cours, 6 hors sujet). Le jeu de contrôle (`data/eval/questions_controle.jsonl`, 10 et 4) a été écrit avant les corrections.
+
+| Métrique | Officiel avant | Officiel après | Contrôle avant | Contrôle après |
+|---|---|---|---|---|
+| `exactitude_citations` (cible 0,8) | 0,45 | **0,91** | 0,7 | **0,8** |
+| `fidelite_mots_cles` (cible 0,7) | 0,82 | 0,73 | 0,8 | 0,8 |
+| `abstention_hors_corpus` (cible 0,8) | 1,0 | 1,0 | 1,0 | 1,0 |
+| `citations_rejetees` | 3 | 0 | 2 | 1 |
+
+### Ce que ces scores ne disent pas
+
+En relisant chaque réponse, nous avons trouvé trois réponses fausses avec une citation exacte :
+- ChromaDB aurait été retenu pour sa taille et sa vitesse : le modèle confond avec le choix du modèle d'embedding ;
+- le pipeline répondrait sans modèle « quand la mémoire manque » : c'est en fait quand le score est sous le seuil ;
+- le chevauchement serait de 2 mots : il est de 20.
+
+Deux corrections ont été ajoutées ensuite :
+- **Recherche hybride** : le classement par le sens est fusionné avec un classement par les mots (BM25). Mesuré sans modèle de langage, le passage qui contient la réponse est parmi les 4 premiers pour 10 questions sur 11 (inchangé) dans le jeu officiel, et pour 9 sur 10 au lieu de 6 dans le jeu de contrôle.
+- **Citation sans rapport rejetée** : un extrait exact, mais sans aucun mot significatif commun avec la question ou la réponse, ne compte plus.
+
+**Limite.** Ces deux dernières corrections sont couvertes par des tests automatiques, mais le tableau ci-dessus a été mesuré avant elles : leur effet sur les réponses du modèle n'est pas chiffré ici. Les injections du T8 n'ont pas été rejouées non plus. Une citation exacte ne garantit toujours pas une réponse exacte.
+
+### Tests
+
+`tests/test_rag.py` (15, inchangés), `tests/test_rag_citations.py` (17) et `tests/test_rag_app.py` (5, interface de bout en bout avec un faux modèle) passent en local et dans la CI.
 
 ## Répartition du travail
 

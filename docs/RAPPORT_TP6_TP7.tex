@@ -1493,6 +1493,36 @@ Citez trois données qui ne doivent pas quitter la machine dans ce TP, et pour c
 
 
 
+% ---------------------------------------------------------------------
+\subsection{Complément du 26/12/2026 : interface et correction des citations}
+
+Les mesures précédentes sont celles de la version rendue (étiquette \cmd{tp7}). Cette partie décrit le travail fait ensuite.
+
+\paragraph{Interface.} \cmd{scripts/tester\_rag\_app.py}, contre l'API et le modèle réels : \textbf{32/32} vérifications sur les onglets Interroger et Corpus. Ce test ne juge pas la qualité des réponses. Relancé sur la version finale, il donne toujours 32/32, avec une réponse juste et un index qui revient à 139 chunks après le retrait. Défaut corrigé : après un retrait, l'API servait encore l'ancien document jusqu'à son redémarrage ; \cmd{POST /v1/rag/ingest} accepte maintenant \cmd{vider} et reconstruit l'index.
+
+\paragraph{Causes des refus à tort.} Sur les 6 refus à tort du jeu officiel : 3 extraits recollés, complétés ou inventés, 2 schémas JSON recopiés au lieu d'une réponse, 1 extrait de plus de 300 caractères. Corrections : seule la partie recopiée mot pour mot est gardée, découpée dans le passage avec sa vraie source ; le schéma est imposé pendant la génération ; une seule relance est faite quand aucune citation n'est exacte.
+
+\begin{center}
+\begin{tabular}{l c c c c}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Jeu officiel (17)}} & \multicolumn{2}{c}{\textbf{Jeu de contrôle (14)}} \\
+\textbf{Métrique} & Avant & Après & Avant & Après \\ \midrule
+\cmd{exactitude\_citations} (cible 0,8) & 0,45 & \textbf{0,91} & 0,7 & \textbf{0,8} \\
+\cmd{fidelite\_mots\_cles} (cible 0,7) & 0,82 & 0,73 & 0,8 & 0,8 \\
+\cmd{abstention\_hors\_corpus} (cible 0,8) & 1,0 & 1,0 & 1,0 & 1,0 \\
+\cmd{citations\_rejetees} & 3 & 0 & 2 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Le jeu de contrôle a été écrit avant les corrections.
+
+\paragraph{Ce que ces scores ne disent pas.} En relisant chaque réponse, nous avons trouvé trois réponses fausses avec une citation exacte (choix de ChromaDB, réponse sans appel au modèle, chevauchement annoncé à 2 mots au lieu de 20). Deux corrections ont donc été ajoutées : une recherche hybride, par le sens et par les mots (BM25), et le rejet d'un extrait sans aucun mot significatif commun avec la question ou la réponse. Mesuré sans modèle de langage, le passage qui contient la réponse est parmi les 4 premiers pour 9 questions de contrôle sur 10 au lieu de 6, et toujours pour 10 sur 11 dans le jeu officiel.
+
+\paragraph{Limite.} Le tableau a été mesuré avant ces deux dernières corrections : leur effet sur les réponses du modèle n'est pas chiffré ici, et les injections du T8 n'ont pas été rejouées. Une citation exacte ne garantit toujours pas une réponse exacte.
+
+\paragraph{Tests.} \cmd{test\_rag.py} (15), \cmd{test\_rag\_citations.py} (17) et \cmd{test\_rag\_app.py} (5) passent en local et dans la CI.
+
 % =====================================================================
 \section{Difficultés rencontrées}
 
@@ -1504,7 +1534,7 @@ Pannes réellement rencontrées, avec leur correction.
 6 & Contexte affiché de 2,02~ko après l'ajout de \cmd{.dockerignore} & BuildKit n'envoie que les fichiers modifiés depuis le build précédent & Mesure refaite sur une copie neuve : 150,58~ko \\
 7 & \cmd{verif\_tp7.py} : 2/7 au premier lancement (P2 à P6 en échec) & Bibliothèques pas encore installées, et délai dépassé sur la réponse d'Ollama (\cmd{TimeoutError}) & Installation de \cmd{requirements-rag.txt}, puis seconde exécution : 7/7 \\
 7 & Corpus et jeu d'évaluation absents de \cmd{git status} & La règle \cmd{data/*} de \cmd{.gitignore} les excluait & Exceptions \cmd{!data/corpus/} et \cmd{!data/eval/} \\
-7 & « Je ne peux pas étayer de réponse à partir du cours » sur une réponse juste & Extrait recopié avec des caractères en plus, donc introuvable dans le passage & Non corrigé : nous avons gardé le contrôle strict du kit et noté l'effet sur les scores \\
+7 & « Je ne peux pas étayer de réponse à partir du cours » sur une réponse juste & Extrait recopié avec des caractères en plus, donc introuvable dans le passage & Non corrigé dans la version rendue ; corrigé le 26/12/2026 (voir le complément du TP7) \\
 
 \end{longtable}
 

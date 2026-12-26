@@ -141,9 +141,13 @@ Durée : 11.6 s (seuil 0.8, cache inactif)
 
 Le refus et la promotion ne s'affichent jamais ensemble : `dsl.Else` porte la condition inverse de `dsl.If`. Après recompilation, `pipeline.yaml` contient 5 lignes `image:` et 2 lignes `condition:`.
 
+## Tests automatiques
+
+`tests/test_tp8.py` compile le pipeline (5 `image:`, 2 `condition:`), puis l'exécute vraiment : refus à 0,85, promotion à 0,80, second lancement servi par le cache, et les quatre F1 attendus. La tâche `tp8` de la CI le lance à chaque push, avec les versions de `tp8/requirements.txt`.
+
 ## Réponses aux questions 1 à 5
 
-> À compléter : les questions sont dans `TP8_enonce.md`, qui n'était pas disponible lors de la rédaction. Seule la question 4 est connue, car la suite du TP la cite.
+> À compléter : le texte des questions 1, 2, 3 et 5 est dans `TP8_enonce.md`, introuvable dans les documents fournis. Seule la question 4 est connue, car la suite du TP la cite.
 
 **Question 4 (pourquoi `pipeline.yaml` échouerait tel quel sur un cluster).** Pour deux raisons. Les données : `/app/data/demo_reviews.csv` n'existe que dans le conteneur local, où le dossier `tp8` est monté ; un pod du cluster ne le voit pas. Les bibliothèques : l'image `python:3.12-slim` ne contient ni pandas ni scikit-learn. L'exécution locale cache ces deux problèmes, car toutes les étapes tournent dans l'image `tp8-kfp`. Il faut donc une image qui contient les bibliothèques, et des données accessibles aux pods : dans l'image pour 290 avis, sur un stockage partagé pour un gros volume.
 
