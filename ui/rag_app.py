@@ -271,10 +271,13 @@ with onglet_questions:
         if len(question.strip()) < 3:
             st.error("La question doit contenir au moins 3 caractères (l'API répondrait 422).")
         else:
+            # Liste prise avant l'appel : si la page se relance pendant l'attente (double clic), Streamlit
+            # interrompt le script au prochain accès à st, et la réponse serait perdue.
+            historique = st.session_state.historique
             with st.spinner("Recherche des passages, puis réponse du modèle (souvent 20 à 60 s)..."):
                 try:
                     resultat = poser(api, {"question": question.strip(), **options})
-                    st.session_state.historique.insert(0, (question.strip(), resultat))
+                    historique.insert(0, (question.strip(), resultat))
                 except httpx.ConnectError:
                     st.error(f"API injoignable. Dans un autre terminal : {commande_api(api)}")
                 except httpx.ReadTimeout:

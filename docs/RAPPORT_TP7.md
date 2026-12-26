@@ -146,6 +146,8 @@ Les mesures ci-dessus sont celles de la version rendue (étiquette `tp7`). Cette
 
 Défaut corrigé : après un retrait, l'API servait encore l'ancien document jusqu'à son redémarrage. `POST /v1/rag/ingest` accepte maintenant `{"vider": true}` et reconstruit l'index dans l'API.
 
+Second défaut, trouvé à la main dans le navigateur : un double clic sur « Interroger » relançait la page pendant l'attente, et la réponse calculée était perdue. Elle est maintenant conservée. La même question double-cliquée (« Pourquoi ChromaDB a-t-il été retenu plutôt que FAISS ? ») affiche la réponse, juste et citée avec la section 3.6.
+
 ### Pourquoi des réponses justes étaient refusées
 
 Sorties brutes du modèle, relevées sur les 6 refus à tort du jeu officiel (11 questions du cours) :
